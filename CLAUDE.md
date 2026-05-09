@@ -370,6 +370,59 @@ The `skill.md` file is the AI's **institutional memory**. It captures patterns, 
 
 ---
 
+## 🧠 Obsidian Knowledge Vault *(Optional)*
+
+> **When enabled**, the AI exports key learnings and artifacts into an Obsidian-compatible vault structure.
+> To activate, set the vault path: `OBSIDIAN_VAULT=~/Obsidian/MyVault`
+> If not set, this section is **skipped silently** — no errors, no prompts.
+
+### What Gets Exported
+
+| Trigger | Export To | Content |
+|---------|-----------|---------|
+| New ADR written in `/tech` | `vault/ADRs/adr-NNN.md` | Full ADR with backlinks to spec |
+| `skill.md` updated | `vault/Skills/[pattern-name].md` | Skill entry as standalone note |
+| `/spec` requirements finalized | `vault/Specs/[feature-name].md` | Requirements with acceptance criteria |
+| Security finding discovered | `vault/Security/[finding-title].md` | Finding, severity, and resolution |
+| Task completed (Step 5) | `vault/Journal/YYYY-MM-DD.md` | Daily log entry appended |
+
+### Obsidian Note Format
+
+All exported notes follow this template for compatibility with Obsidian's graph view and search:
+
+```markdown
+---
+tags: [project/{{project-name}}, phase/{{sdlc-phase}}, type/{{note-type}}]
+created: {{date}}
+source: CLAUDE.md Agentic Workflow
+linked-spec: "[[spec/{{feature-name}}]]"
+---
+
+# {{Title}}
+
+{{Content}}
+
+## Related
+- [[skill-name]] — related skill pattern
+- [[adr-NNN]] — architecture decision
+- [[spec/feature-name]] — originating requirement
+```
+
+### Obsidian Conventions
+- Use `[[wikilinks]]` for internal cross-references between notes.
+- Use `#tags` matching the SDLC phase: `#phase/spec`, `#phase/code`, `#phase/test`, etc.
+- Prefix project-scoped tags with `#project/{{name}}` for multi-project vaults.
+- Append to daily journal (`vault/Journal/YYYY-MM-DD.md`) rather than overwriting.
+- Keep notes **atomic** — one concept per note for optimal graph connectivity.
+
+### AI Rules for Obsidian Export
+- **Never export secrets, tokens, or raw PII** into the vault.
+- **Always add frontmatter** with tags, date, and source reference.
+- **Link, don't duplicate** — if a concept already exists as a note, link to it with `[[wikilink]]`.
+- **Idempotent writes** — re-running a phase must not create duplicate notes.
+
+---
+
 ## 🚫 Forbidden AI Actions (All Phases)
 
 | Rule | Description |
